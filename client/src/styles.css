@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body { @apply m-0 h-full; }
+  body {
+    @apply bg-ink font-sans text-[13px] leading-snug text-fg antialiased overflow-hidden max-lg:overflow-auto;
+    background-image: radial-gradient(1200px 600px at 50% -10%, #0b2a52 0%, #050a18 60%);
+    background-attachment: fixed;
+  }
+  * { scrollbar-width: thin; scrollbar-color: #12507a transparent; }
+  button { @apply cursor-pointer; }
+  select, input, button { font: inherit; }
+}
+
+@layer components {
+  .panel { @apply rounded-xl border border-line bg-panel shadow-panel backdrop-blur-sm; }
+  .panel-title { @apply flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-line/50 px-3 py-2 text-[13px] font-semibold; }
+  .chip { @apply panel flex min-h-11 items-center gap-2 whitespace-nowrap px-3.5 py-1.5 text-xs; }
+  .chip small { @apply block text-mute; }
+  .field { @apply rounded-lg border border-line bg-[#06142c] px-2 py-1 text-xs text-fg outline-none focus:border-glow; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-glow bg-[#06324e] px-3 py-1.5 text-xs text-glow transition hover:bg-[#0a4a70]; }
+  .btn-icon { @apply grid size-10 place-items-center rounded-xl border border-glow bg-[#050f23]/85 text-glow backdrop-blur transition hover:bg-[#0a4a70]; }
+  .btn-icon.on { @apply bg-glow text-ink shadow-glow; }
+  .dot { @apply inline-block size-2.5 shrink-0 rounded-full bg-[#667]; }
+  .dot.ok { @apply bg-ok shadow-[0_0_6px_#37e08b]; }
+  .dot.err { @apply bg-danger; }
+  .dot.stale { @apply bg-warn; }
+
+  .orb { @apply size-12 shrink-0 rounded-full animate-orb-pulse; background: radial-gradient(circle at 35% 30%, #7ee8ff, #1568c8 45%, #041a40 80%); }
+  .orb.big { @apply size-20; }
+
+  .nav-btn { @apply flex w-full items-center gap-2.5 whitespace-nowrap rounded-lg border border-transparent px-2.5 py-2.5 text-left text-[12.5px] text-fg transition hover:bg-[#0c2a4c] max-lg:w-auto max-lg:min-w-[120px] max-lg:flex-1; }
+  .nav-btn.active { @apply border-glow shadow-[0_0_10px_rgba(25,211,255,.4)]; background: linear-gradient(90deg, #0b6a86, #0b3a66); }
+
+  .kpi { @apply panel relative flex min-h-[72px] items-center gap-3 overflow-hidden px-3.5 py-2.5; }
+  .kpi-ico { @apply grid size-10 shrink-0 place-items-center rounded-full border-2 border-current; }
+  .kpi-label { @apply block truncate text-[11.5px] text-[#cfe6fa]; }
+  .kpi-value { @apply block text-2xl font-bold leading-tight; }
+
+  .bg-space {
+    background:
+      radial-gradient(2px 2px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 70% 20%, #fff8, transparent),
+      radial-gradient(1.5px 1.5px at 85% 70%, #fff8, transparent), radial-gradient(1px 1px at 35% 80%, #fff8, transparent),
+      radial-gradient(1px 1px at 55% 55%, #fff6, transparent), radial-gradient(1px 1px at 10% 85%, #fff6, transparent), #02050f;
+  }
+
+  .mag { @apply inline-block min-w-[34px] rounded px-1 text-center text-xs font-bold text-[#041020]; }
+  .qrow { @apply grid w-full grid-cols-[40px_1fr_48px_44px] items-center gap-2 px-3 py-1.5 text-left text-xs transition hover:bg-[#0c2a4c]; }
+
+  .msg { @apply max-w-[94%] animate-fade-up rounded-xl px-3 py-2 text-[12.5px] leading-relaxed; }
+  .msg.bot { @apply self-start border border-line bg-[#0b2347]; }
+  .msg.user { @apply self-end bg-[#0b6a86]; }
+  .msg p + p { @apply mt-1.5; }
+  .chipsrc { @apply rounded-full border border-line/70 bg-[#06142c] px-2 py-0.5 text-[10px] text-mute; }
+  .prompt-btn { @apply shrink-0 whitespace-nowrap rounded-full border border-line bg-[#071a38] px-3 py-1.5 text-xs text-fg transition hover:border-glow disabled:opacity-50; }
+}
+
+/* MapLibre theming */
+.maplibregl-popup-content { @apply rounded-lg border border-glow bg-[#0a1a36] text-fg shadow-glow; padding: 10px 12px; font: 12px/1.45 Inter, system-ui, sans-serif; }
+.maplibregl-popup-tip { border-top-color: #0a1a36 !important; border-bottom-color: #0a1a36 !important; }
+.maplibregl-popup-close-button { color: #7fa3c4; }
+.maplibregl-ctrl-attrib { font-size: 9px; background: rgba(5,10,24,.6) !important; }
+.maplibregl-ctrl-attrib a { color: #7fa3c4 !important; }
+
+@media print {
+  #side, #jenus, header, footer, .no-print { display: none !important; }
+  body { background: #fff; color: #000; overflow: visible; }
+}
