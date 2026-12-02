@@ -25,7 +25,7 @@ export function renderQuakes(): void {
   const rows = list.slice().sort((a, b) => b.properties.time - a.properties.time).slice(0, 80);
   $('#quakes').innerHTML = rows.length
     ? rows.map((f) => `<button class="qrow" data-id="${esc(f.id)}"><span class="mag" style="background:${magColor(f.properties.mag)}">${(f.properties.mag ?? 0).toFixed(1)}</span><span class="truncate">${esc(f.properties.place)}</span><span class="text-mute">${Math.round(f.geometry.coordinates[2])} km</span><span class="text-mute">${hhmm(f.properties.time).slice(0, 5)}</span></button>`).join('')
-    : '<div class="p-3 text-mute">No events match.</div>';
+    : '<div class="p-3 text-mute">No events match the current filters.</div>';
 
   // trend: max magnitude per hour over the last 24h; sparkline = event counts per hour
   const now = Date.now(), H = 24, mx = Array<number>(H).fill(0), cnt = Array<number>(H).fill(0);
@@ -34,23 +34,30 @@ export function renderQuakes(): void {
     if (i >= 0 && i < H) { mx[i] = Math.max(mx[i], f.properties.mag ?? 0); cnt[i]++; }
   }
   const labels = mx.map((_, i) => (i === H - 1 ? 'Now' : `${H - 1 - i}h`));
-  const data = { labels, datasets: [{ data: mx, borderColor: '#19d3ff', backgroundColor: 'rgba(25,211,255,.18)', fill: true, tension: 0.35, pointRadius: 0, borderWidth: 2 }] };
+  const data = { labels, datasets: [{ data: mx, borderColor: '#8BD17C', backgroundColor: 'rgba(139,209,124,.10)', fill: true, tension: 0, pointRadius: 0, borderWidth: 1.5 }] };
   if (chart) { chart.data = data; chart.update('none'); }
   else {
     chart = new Chart($('#chart') as HTMLCanvasElement, {
       type: 'line', data,
       options: {
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => 'Max M' + (c.parsed.y ?? 0).toFixed(1) } } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#161913', borderColor: '#3A4134', borderWidth: 1, cornerRadius: 3, displayColors: false,
+            titleColor: '#868D7E', bodyColor: '#DADCCF', titleFont: { family: 'JetBrains Mono', size: 10 }, bodyFont: { family: 'JetBrains Mono', size: 11 },
+            callbacks: { label: (c) => 'Max M' + (c.parsed.y ?? 0).toFixed(1) },
+          },
+        },
         scales: {
-          x: { ticks: { color: '#7fa3c4', maxTicksLimit: 4 }, grid: { display: false } },
-          y: { beginAtZero: true, ticks: { color: '#7fa3c4' }, grid: { color: 'rgba(25,211,255,.1)' } },
+          x: { ticks: { color: '#868D7E', maxTicksLimit: 4, font: { family: 'JetBrains Mono', size: 10 } }, grid: { display: false }, border: { color: '#252A21' } },
+          y: { beginAtZero: true, ticks: { color: '#868D7E', font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: '#1B1F18' }, border: { display: false } },
         },
       },
     });
   }
   const top = Math.max(1, ...cnt);
-  $('#spark').innerHTML = `<polyline fill="none" stroke="#ff4d5e" stroke-width="2" points="${cnt.map((c, i) => `${((i / (H - 1)) * 100).toFixed(1)},${(28 - (c / top) * 26).toFixed(1)}`).join(' ')}"/>`;
+  $('#spark').innerHTML = `<polyline fill="none" stroke="#E5534B" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${cnt.map((c, i) => `${((i / (H - 1)) * 100).toFixed(1)},${(28 - (c / top) * 26).toFixed(1)}`).join(' ')}"/>`;
 
   globe.setQuakes(list);
 }

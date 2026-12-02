@@ -41,7 +41,7 @@ export function setView(view: string): void {
   // Jenus takes the full width when it is the only thing on screen
   const aiOnly = view === 'ai';
   $('#jenus').classList.toggle('flex-1', aiOnly);
-  $('#jenus').classList.toggle('w-[330px]', !aiOnly);
+  $('#jenus').classList.toggle('w-[360px]', !aiOnly);
 
   requestAnimationFrame(() => hook());
 }

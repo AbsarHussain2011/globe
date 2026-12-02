@@ -1,17 +1,17 @@
 // HACKATHON: this is the one file to edit for theme/branding. Everything here is applied at boot.
 export const BRAND = {
-  nameParts: ['GLOBE', 'OVER'] as const,
-  product: 'LIVE GLOBAL INTELLIGENCE',
-  tagline: 'EXPLORE • ANALYZE • STAY INFORMED',
-  searchPlaceholder: 'Search any country, event or NASA object…',
+  nameParts: ['globe', 'over'] as const,
+  product: 'LIVE EVENT MONITOR',
+  tagline: 'Earthquakes, natural events and near-Earth objects, from public feeds',
+  searchPlaceholder: 'country, place or object name',
 
   agentName: 'Jenus',
-  agentSubtitle: 'Your AI Global Assistant',
-  agentGreeting: "Hi! I'm Jenus. I fetch live data (earthquakes, NASA, weather, countries) and answer from it. Ask me anything about global events.",
+  agentSubtitle: 'Answers only from live feeds, and lists which ones it used.',
+  agentGreeting: 'Jenus here. Ask about earthquakes, natural events, near-Earth objects, weather or a country. I pull live data for each question and name the sources I used.',
   suggestedPrompts: [
-    "Summarize today's global activity",
-    'Explain the strongest earthquake right now',
-    'Any dangerous near-Earth objects today?',
+    'What happened worldwide in the last 24 hours?',
+    'Details on the strongest earthquake right now',
+    'Any hazardous near-Earth objects today?',
   ],
 
   /** Globe auto-rotation, degrees per second (2 = one full turn in 3 minutes). */

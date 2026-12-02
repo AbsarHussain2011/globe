@@ -22,7 +22,7 @@ function close(): void {
 function render(): void {
   const ul = $('#suggest');
   ul.innerHTML = items
-    .map((c, i) => `<li role="option" data-i="${i}" aria-selected="${i === active}" class="flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] ${i === active ? 'bg-[#0b3a66]' : 'hover:bg-[#0c2a4c]'}"><span class="text-lg">${flagEmoji(c.code)}</span><span class="font-medium text-white">${esc(c.name)}</span><small class="ml-auto text-mute">${esc(c.region ?? '')}</small></li>`)
+    .map((c, i) => `<li role="option" data-i="${i}" aria-selected="${i === active}" class="flex cursor-pointer items-center gap-2.5 rounded-[2px] border-l-2 px-2.5 py-1.5 text-[13px] ${i === active ? 'border-accent bg-raised' : 'border-transparent hover:bg-raised'}"><span class="text-base">${flagEmoji(c.code)}</span><span class="font-medium text-fg">${esc(c.name)}</span><small class="ml-auto font-mono text-[10.5px] text-mute">${esc(c.region ?? '')}</small></li>`)
     .join('');
   setVisible(ul, items.length > 0);
   input().setAttribute('aria-expanded', String(items.length > 0));

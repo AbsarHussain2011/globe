@@ -7,7 +7,8 @@ import * as globe from '../globe';
 import { askJenus, setPrompts } from './jenus';
 import { isPanelVisible, setView } from './views';
 
-const stat = (label: string, v: string) => `<div class="min-w-0"><small class="block text-[10px] text-mute">${label}</small><span class="block truncate text-[12px] text-fg" title="${esc(v)}">${esc(v)}</span></div>`;
+const row = (label: string, v: string, id = '') =>
+  `<div class="flex items-baseline justify-between gap-4 border-b border-line py-1"><dt class="cell-label shrink-0">${label}</dt><dd ${id ? `id="${id}"` : ''} class="min-w-0 text-right text-[12px] text-fg ${id ? '' : 'truncate'}" ${id ? '' : `title="${esc(v)}"`}>${esc(v)}</dd></div>`;
 
 function quakeLine(): string {
   const list = countryQuakes();
@@ -25,22 +26,22 @@ function renderCard(c: CountryInfo): void {
   const card = $('#country-card');
   card.innerHTML = `
     <div class="flex items-start gap-3">
-      ${c.flagPng ? `<img src="${esc(c.flagPng)}" alt="" class="h-8 w-12 shrink-0 rounded object-cover shadow">` : `<span class="text-3xl">${flagEmoji(c.code)}</span>`}
+      ${c.flagPng ? `<img src="${esc(c.flagPng)}" alt="" class="h-7 w-10 shrink-0 border border-line-strong object-cover">` : `<span class="text-3xl">${flagEmoji(c.code)}</span>`}
       <div class="min-w-0 flex-1">
-        <div class="truncate text-base font-semibold text-white">${esc(c.name)}</div>
-        <div class="truncate text-[11px] text-mute">${esc([c.region, c.capital && 'Capital: ' + c.capital].filter(Boolean).join(' · '))}</div>
+        <div class="truncate font-serif text-[19px] font-semibold leading-tight tracking-tight text-fg">${esc(c.name)}</div>
+        <div class="truncate font-mono text-[10.5px] text-mute">${esc([c.region, c.capital && 'Capital: ' + c.capital].filter(Boolean).join(' · '))}</div>
       </div>
-      <button class="btn-icon !size-7 !rounded-lg" data-act="clear-country" aria-label="Clear country"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      <button class="btn-icon !size-7" data-act="clear-country" aria-label="Clear country"><svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
-      ${stat('Population', c.population ? compact.format(c.population) : '–')}
-      ${stat('Area', c.area ? compact.format(c.area) + ' km²' : '–')}
-      ${stat('Languages', c.languages.slice(0, 3).join(', ') || '–')}
-      ${stat('Currency', c.currencies[0] ?? '–')}
-    </div>
-    <div class="rounded-lg border border-line/60 bg-[#06142c] px-2.5 py-1.5 text-xs"><small class="text-mute">Live weather${c.capital ? ' · ' + esc(c.capital) : ''}</small><div id="cc-weather" class="text-fg">Loading…</div></div>
-    <div class="rounded-lg border border-line/60 bg-[#06142c] px-2.5 py-1.5 text-xs"><small class="text-mute">Earthquakes</small><div id="cc-quakes" class="text-fg">${quakeLine()}</div></div>
-    <button class="btn w-full" data-act="ask-country">✨ Ask ${esc(BRAND.agentName)} about ${esc(c.name)}</button>`;
+    <dl>
+      ${row('Population', c.population ? compact.format(c.population) : '–')}
+      ${row('Area', c.area ? compact.format(c.area) + ' km²' : '–')}
+      ${row('Languages', c.languages.slice(0, 3).join(', ') || '–')}
+      ${row('Currency', c.currencies[0] ?? '–')}
+      ${row('Weather' + (c.capital ? ' · ' + c.capital : ''), 'Loading…', 'cc-weather')}
+      ${row('Quakes', quakeLine(), 'cc-quakes')}
+    </dl>
+    <button class="btn btn-primary w-full" data-act="ask-country">Ask ${esc(BRAND.agentName)} about ${esc(c.name)} →</button>`;
   setVisible(card, true);
 }
 

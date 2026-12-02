@@ -9,7 +9,7 @@ const history: NonNullable<JenusRequest['history']> = [];
 let busy = false;
 
 const inline = (t: string) =>
-  t.replace(/\*\*(.+?)\*\*/g, '<b class="text-white">$1</b>').replace(/`(.+?)`/g, '<code class="rounded bg-black/30 px-1">$1</code>');
+  t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
 
 /** Tiny safe markdown: paragraphs, bullets, **bold**, `code`. Input is escaped first. */
 function md(s: string): string {
@@ -17,7 +17,7 @@ function md(s: string): string {
   for (const raw of esc(s).split('\n')) {
     const li = raw.match(/^\s*[-*•]\s+(.*)$/);
     if (li) {
-      if (!inList) { html += '<ul class="my-1 list-disc space-y-0.5 pl-4">'; inList = true; }
+      if (!inList) { html += '<ul class="my-1.5 list-[square] space-y-1 pl-4 marker:text-dim">'; inList = true; }
       html += `<li>${inline(li[1])}</li>`;
     } else {
       if (inList) { html += '</ul>'; inList = false; }
@@ -36,7 +36,7 @@ function addMsg(cls: 'bot' | 'user', html: string): HTMLElement {
   return d;
 }
 
-const typing = '<span class="inline-flex gap-1"><i class="size-1.5 animate-blink rounded-full bg-glow"></i><i class="size-1.5 animate-blink rounded-full bg-glow [animation-delay:.2s]"></i><i class="size-1.5 animate-blink rounded-full bg-glow [animation-delay:.4s]"></i></span> <small class="ml-1 text-mute">fetching live data…</small>';
+const typing = '<span class="font-mono text-[12px] text-mute">fetching live data</span> <span class="caret"></span>';
 
 export async function askJenus(question: string): Promise<void> {
   if (busy) return;
@@ -52,12 +52,12 @@ export async function askJenus(question: string): Promise<void> {
   try {
     const r = await api<JenusResponse>('/api/jenus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     pending.innerHTML = md(r.answer) +
-      (r.sources.length ? `<div class="mt-2 flex flex-wrap gap-1">${r.sources.map((s) => `<span class="chipsrc">● ${esc(s)}</span>`).join('')}</div>` : '');
+      (r.sources.length ? `<div class="mt-2 flex flex-wrap items-center gap-1"><span class="font-mono text-[10px] uppercase tracking-[0.1em] text-dim">sources</span>${r.sources.map((s) => `<span class="chipsrc">${esc(s)}</span>`).join('')}</div>` : '');
     history.push({ role: 'user', text: question }, { role: 'model', text: r.answer });
   } catch (err) {
     pending.innerHTML = err instanceof ApiError && err.status === 503
-      ? `⚠️ ${esc(BRAND.agentName)} is not connected yet. Add <code class="rounded bg-black/30 px-1">GEMINI_API_KEY</code> to your <code class="rounded bg-black/30 px-1">.env</code> (or Railway variables) and restart the server.`
-      : `⚠️ ${esc((err as Error).message)}`;
+      ? `<span class="text-warn">Not connected.</span> ${esc(BRAND.agentName)} needs <code>GEMINI_API_KEY</code>. Add it to your <code>.env</code> (or Railway variables) and restart the server.`
+      : `<span class="text-danger">Request failed.</span> ${esc((err as Error).message)}`;
   } finally {
     busy = false;
     ($('#ask-btn') as HTMLButtonElement).disabled = false;
@@ -69,9 +69,9 @@ export async function askJenus(question: string): Promise<void> {
 export function setJenusBadge(configured: boolean | null): void {
   if (configured !== false) return;
   const b = $('#jenus-badge');
-  b.textContent = 'NO API KEY';
-  b.className = 'ml-auto rounded-full border border-warn/60 px-2 py-0.5 text-[10px] font-normal text-warn';
-  addMsg('bot', `⚠️ ${esc(BRAND.agentName)} needs <code class="rounded bg-black/30 px-1">GEMINI_API_KEY</code> on the server. Add it to <code class="rounded bg-black/30 px-1">.env</code> and restart <code class="rounded bg-black/30 px-1">npm run dev</code>.`);
+  b.textContent = 'no api key';
+  b.className = 'ml-auto border border-warn/60 px-1.5 py-px font-mono text-[10px] font-normal text-warn';
+  addMsg('bot', `<span class="text-warn">Not connected.</span> ${esc(BRAND.agentName)} needs <code>GEMINI_API_KEY</code> on the server. Add it to <code>.env</code> and restart <code>npm run dev</code>.`);
 }
 
 export function setPrompts(prompts: string[]): void {

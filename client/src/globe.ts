@@ -5,7 +5,7 @@ import { BRAND } from './config/branding';
 import { esc } from './lib/dom';
 
 const mag: ExpressionSpecification = ['coalesce', ['get', 'mag'], 0];
-const magColorExpr: ExpressionSpecification = ['step', mag, '#3ea6ff', 4, '#ffd93d', 5, '#ff9a2e', 6, '#ff4d5e'];
+const magColorExpr: ExpressionSpecification = ['step', mag, '#6A9BC4', 4, '#D7BE4A', 5, '#E3883A', 6, '#E5534B'];
 const EMPTY = { type: 'FeatureCollection', features: [] } as const;
 
 /** Auto-rotation state (slow, continuous, eastward). Pauses on interaction, popups, country focus. */
@@ -32,8 +32,8 @@ function popup(lngLat: [number, number], html: string): void {
 export function showQuake(f: QuakeFeature): void {
   const p = f.properties, c = f.geometry.coordinates;
   popup([c[0], c[1]],
-    `<b>M${(p.mag ?? 0).toFixed(1)}</b> ${esc(p.place)}<br>${new Date(p.time).toUTCString()}<br>Depth: ${c[2]} km<br>` +
-    `<a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:#19d3ff">USGS details ↗</a>`);
+    `<div class="pop"><b>M${(p.mag ?? 0).toFixed(1)}</b> ${esc(p.place)}<br><small>${new Date(p.time).toUTCString()}<br>depth ${c[2]} km</small><br>` +
+    `<a href="${esc(p.url)}" target="_blank" rel="noopener">USGS details ↗</a></div>`);
 }
 
 export function initGlobe(container: string): void {
@@ -51,7 +51,7 @@ export function initGlobe(container: string): void {
     try { map.setProjection({ type: 'globe' }); } catch { /* older engines: stays flat */ }
     try {
       map.setSky({
-        'sky-color': '#0a1f44', 'horizon-color': '#19d3ff', 'fog-color': '#0b2a52',
+        'sky-color': '#0B0C0A', 'horizon-color': '#2B3A28', 'fog-color': '#0B0C0A',
         'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.5, 'fog-ground-blend': 0.2,
         'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0],
       });
@@ -61,14 +61,15 @@ export function initGlobe(container: string): void {
   map.on('load', () => {
     for (const id of ['country', 'quakes', 'eonet']) map.addSource(id, { type: 'geojson', data: EMPTY as never });
 
-    map.addLayer({ id: 'country-fill', type: 'fill', source: 'country', paint: { 'fill-color': '#19d3ff', 'fill-opacity': 0.14 } });
-    map.addLayer({ id: 'country-line', type: 'line', source: 'country', paint: { 'line-color': '#19d3ff', 'line-width': 2, 'line-opacity': 0.9 } });
-    map.addLayer({ id: 'eonet', type: 'circle', source: 'eonet', paint: { 'circle-radius': 5, 'circle-color': '#37e08b', 'circle-opacity': 0.8, 'circle-stroke-width': 1, 'circle-stroke-color': '#fff' } });
-    map.addLayer({ id: 'quake-glow', type: 'circle', source: 'quakes', paint: {
-      'circle-radius': ['interpolate', ['linear'], mag, 0, 6, 4, 16, 7, 40], 'circle-color': magColorExpr, 'circle-opacity': 0.18, 'circle-blur': 0.8 } });
+    map.addLayer({ id: 'country-fill', type: 'fill', source: 'country', paint: { 'fill-color': '#8BD17C', 'fill-opacity': 0.10 } });
+    map.addLayer({ id: 'country-line', type: 'line', source: 'country', paint: { 'line-color': '#8BD17C', 'line-width': 1.5, 'line-opacity': 1 } });
+    map.addLayer({ id: 'eonet', type: 'circle', source: 'eonet', paint: { 'circle-radius': 4.5, 'circle-color': '#8BD17C', 'circle-opacity': 0.9, 'circle-stroke-width': 1.5, 'circle-stroke-color': '#0B0C0A' } });
+    map.addLayer({ id: 'quake-ring', type: 'circle', source: 'quakes', paint: {
+      'circle-radius': ['interpolate', ['linear'], mag, 0, 7, 4, 15, 7, 32], 'circle-color': '#000000', 'circle-opacity': 0,
+      'circle-stroke-width': 1, 'circle-stroke-color': magColorExpr, 'circle-stroke-opacity': 0.5 } });
     map.addLayer({ id: 'quakes', type: 'circle', source: 'quakes', paint: {
       'circle-radius': ['interpolate', ['linear'], mag, 0, 3, 3, 5, 5, 9, 7, 16], 'circle-color': magColorExpr,
-      'circle-opacity': 0.9, 'circle-stroke-width': 1, 'circle-stroke-color': '#fff' } });
+      'circle-opacity': 0.95, 'circle-stroke-width': 1, 'circle-stroke-color': '#0B0C0A' } });
 
     map.on('click', 'quakes', (e) => { const f = e.features?.[0]; if (f) showQuake(f as unknown as QuakeFeature); });
     map.on('click', 'eonet', (e) => {

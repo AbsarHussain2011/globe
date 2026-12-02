@@ -6,7 +6,7 @@ export const esc = (s: unknown): string =>
 
 export const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 export const hhmm = (t: number | string): string => new Date(t).toISOString().slice(11, 16) + ' UTC';
-export const magColor = (m: number | null): string => ((m ?? 0) >= 6 ? '#ff4d5e' : (m ?? 0) >= 5 ? '#ff9a2e' : (m ?? 0) >= 4 ? '#ffd93d' : '#3ea6ff');
+export const magColor = (m: number | null): string => ((m ?? 0) >= 6 ? '#E5534B' : (m ?? 0) >= 5 ? '#E3883A' : (m ?? 0) >= 4 ? '#D7BE4A' : '#6A9BC4');
 
 export const flagEmoji = (cc?: string): string =>
   cc && /^[A-Za-z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65)) : '🌐';

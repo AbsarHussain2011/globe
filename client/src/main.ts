@@ -15,19 +15,20 @@ import { initExport } from './ui/export';
 
 function applyBranding(): void {
   document.title = `${BRAND.nameParts.join('')} — ${BRAND.product.charAt(0) + BRAND.product.slice(1).toLowerCase()}`;
-  $('#brand').innerHTML = `${esc(BRAND.nameParts[0])}<b class="font-bold text-glow">${esc(BRAND.nameParts[1])}</b>`;
+  $('#brand').innerHTML = `${esc(BRAND.nameParts[0])}<span class="text-accent">${esc(BRAND.nameParts[1])}</span>`;
+  document.documentElement.style.setProperty('--agent', JSON.stringify(BRAND.agentName.toLowerCase()));
   $('#brand-sub').textContent = BRAND.product;
   $('#tagline').textContent = BRAND.tagline;
   ($('#search') as HTMLInputElement).placeholder = BRAND.searchPlaceholder;
   $$('.agent-name').forEach((el) => { el.textContent = el.tagName === 'SPAN' && el.closest('#side') ? `${BRAND.agentName} AI` : BRAND.agentName; });
   $('#agent-sub').textContent = BRAND.agentSubtitle;
-  ($('#q') as HTMLInputElement).placeholder = `Ask ${BRAND.agentName} about global events…`;
+  ($('#q') as HTMLInputElement).placeholder = `ask ${BRAND.agentName.toLowerCase()}…`;
 }
 
 function initClock(): void {
   const tick = () => {
     const d = new Date();
-    $('#clock').innerHTML = `<div>${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}<small>${d.toISOString().slice(11, 19)} (UTC)</small></div>`;
+    $('#clock').innerHTML = `<span class="text-mute">${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</span> <span class="text-fg">${d.toISOString().slice(11, 19)}</span><span class="text-dim"> UTC</span>`;
   };
   tick();
   setInterval(tick, 1000);

@@ -3,228 +3,245 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050a18">
-  <title>GlobeOver — Live Global Intelligence</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0B0C0A">
+  <title>globeover — Live event monitor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230B0C0A'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%238BD17C' stroke-width='7'/%3E%3Cpath d='M20 50h60' stroke='%238BD17C' stroke-width='7'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="app" class="flex h-screen flex-col gap-2.5 p-2.5 max-lg:h-auto">
+<div id="app" class="flex h-screen flex-col max-lg:h-auto">
 
-  <!-- ============ HEADER ============ -->
-  <header class="flex flex-wrap items-center gap-3">
-    <div class="flex items-center gap-3">
-      <div class="orb"></div>
-      <div>
-        <div id="brand" class="font-display text-[28px] font-light leading-none tracking-[0.3em] text-white drop-shadow-[0_0_12px_#19d3ff]"></div>
-        <div id="brand-sub" class="mt-1 text-[10px] font-semibold tracking-[0.18em]"></div>
+  <!-- ============ COMMAND BAR ============ -->
+  <header class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2 lg:h-12 lg:flex-nowrap lg:py-0">
+    <div class="flex items-center gap-2.5">
+      <svg class="size-6 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c-3.2 3-3.2 15 0 18M12 3c3.2 3 3.2 15 0 18"/></svg>
+      <div class="leading-none">
+        <div id="brand" class="font-mono text-[15px] font-semibold tracking-tight text-fg"></div>
+        <div id="brand-sub" class="mt-1 font-mono text-[9.5px] uppercase tracking-[0.14em] text-mute"></div>
       </div>
     </div>
-    <div id="tagline" class="hidden border-l border-line pl-3.5 text-[10px] tracking-[0.2em] text-mute xl:block"></div>
+    <div id="tagline" class="hidden border-l border-line pl-4 text-[12px] text-mute 2xl:block"></div>
 
-    <div class="relative order-last min-w-full flex-1 md:order-none md:min-w-[240px]">
-      <label class="panel flex h-11 items-center gap-2 px-3.5 focus-within:border-glow">
-        <i data-icon="search" class="size-4 shrink-0 text-mute"></i>
-        <input id="search" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="suggest"
-               class="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-mute/70">
-        <kbd class="hidden rounded border border-line px-1.5 text-[10px] text-mute md:block">/</kbd>
+    <div class="relative order-last min-w-full flex-1 md:order-none md:min-w-[240px] md:max-w-[560px] lg:ml-2">
+      <label class="flex h-9 items-center gap-2 rounded-[3px] border border-line-strong bg-ink px-3 transition-colors duration-100 focus-within:border-accent">
+        <span class="font-mono text-[13px] text-accent" aria-hidden="true">&gt;</span>
+        <input id="search" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="suggest" aria-label="Search"
+               class="min-w-0 flex-1 bg-transparent font-mono text-[12.5px] outline-none placeholder:text-dim">
+        <kbd class="hidden rounded-[2px] border border-line-strong px-1.5 font-mono text-[10px] text-mute md:block">/</kbd>
       </label>
-      <ul id="suggest" role="listbox" class="panel absolute inset-x-0 top-12 z-50 hidden flex max-h-80 flex-col overflow-auto p-1.5"></ul>
+      <ul id="suggest" role="listbox" class="absolute inset-x-0 top-[calc(100%+4px)] z-50 hidden flex max-h-80 flex-col overflow-auto border border-line-strong bg-surface p-1"></ul>
     </div>
 
-    <div class="chip" id="clock">–</div>
-    <div class="chip">
+    <div id="clock" class="ml-auto hidden font-mono text-[11.5px] md:block">–</div>
+    <div class="flex items-center gap-2 border-l border-line pl-4 max-md:ml-auto">
       <span id="dot" class="dot"></span>
-      <div><b id="sys" class="text-[12px]">Connecting…</b><small id="updated">Real-Time</small></div>
+      <div class="leading-tight">
+        <b id="sys" class="block text-[12px] font-medium">Connecting</b>
+        <small id="updated" class="font-mono text-[10px] text-mute">polling</small>
+      </div>
     </div>
   </header>
 
-  <!-- ============ KPIs ============ -->
-  <section id="kpis" class="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
+  <!-- ============ INSTRUMENT STRIP ============ -->
+  <section id="kpis" class="grid grid-cols-2 gap-px border-b border-line bg-line md:grid-cols-3 xl:grid-cols-6">
     <div class="kpi">
-      <div class="kpi-ico text-danger"><i data-icon="activity" class="size-5"></i></div>
-      <div class="min-w-0"><span id="k-eq-l" class="kpi-label">Earthquakes (24h)</span><b id="k-eq" class="kpi-value">–</b></div>
-      <svg id="spark" viewBox="0 0 100 30" preserveAspectRatio="none" class="absolute bottom-1.5 right-2 h-7 w-[38%] opacity-90"></svg>
+      <div class="flex items-center gap-1.5"><i class="dot !bg-danger"></i><span id="k-eq-l" class="kpi-label">Earthquakes (24h)</span></div>
+      <b id="k-eq" class="kpi-value">–</b>
+      <svg id="spark" viewBox="0 0 100 30" preserveAspectRatio="none" class="absolute bottom-2.5 right-3 h-6 w-[40%]"></svg>
     </div>
     <div class="kpi">
-      <div class="kpi-ico text-warn"><i data-icon="alert" class="size-5"></i></div>
-      <div class="min-w-0"><span class="kpi-label">Significant (M ≥ 6.0)</span><b id="k-sig" class="kpi-value">–</b></div>
+      <div class="flex items-center gap-1.5"><i class="dot !bg-warn"></i><span class="kpi-label">Significant, M6+</span></div>
+      <b id="k-sig" class="kpi-value">–</b>
     </div>
     <div class="kpi">
-      <div class="kpi-ico text-info"><i data-icon="orbit" class="size-5"></i></div>
-      <div class="min-w-0"><span class="kpi-label">NASA NEOs (Today)</span><b id="k-neo" class="kpi-value">–</b></div>
+      <div class="flex items-center gap-1.5"><i class="dot !bg-info"></i><span class="kpi-label">NEOs today</span></div>
+      <b id="k-neo" class="kpi-value">–</b>
     </div>
     <div class="kpi">
-      <div class="kpi-ico text-violet"><i data-icon="image" class="size-5"></i></div>
-      <div class="min-w-0"><span class="kpi-label">Image of the Day</span><b id="k-apod" class="kpi-value">–</b></div>
+      <div class="flex items-center gap-1.5"><i class="dot !bg-fg"></i><span class="kpi-label">NASA image of the day</span></div>
+      <b id="k-apod" class="kpi-value">–</b>
     </div>
     <div class="kpi">
-      <div class="kpi-ico text-ok"><i data-icon="leaf" class="size-5"></i></div>
-      <div class="min-w-0"><span class="kpi-label">Natural Events (24h)</span><b id="k-eonet" class="kpi-value">–</b></div>
+      <div class="flex items-center gap-1.5"><i class="dot !bg-ok"></i><span class="kpi-label">Natural events</span></div>
+      <b id="k-eonet" class="kpi-value">–</b>
     </div>
     <div class="kpi">
-      <div class="kpi-ico text-glow"><i data-icon="shield" class="size-5"></i></div>
-      <div class="min-w-0"><span class="kpi-label">Source Health</span><b id="k-health" class="kpi-value">–</b></div>
-      <div class="absolute inset-x-3.5 bottom-2 h-1.5 rounded bg-[#0a2a44]"><u id="k-bar" class="block h-full w-0 rounded bg-ok no-underline shadow-[0_0_8px_#37e08b] transition-all duration-500"></u></div>
+      <div class="flex items-center gap-1.5"><i class="dot !bg-dim"></i><span class="kpi-label">Feed health</span></div>
+      <b id="k-health" class="kpi-value">–</b>
+      <div class="absolute inset-x-4 bottom-2 h-[3px] bg-line"><u id="k-bar" class="block h-full w-0 bg-ok no-underline transition-[width] duration-300"></u></div>
     </div>
   </section>
 
   <!-- ============ BODY ============ -->
-  <div id="body" class="flex min-h-0 flex-1 gap-2.5 max-lg:flex-col">
+  <div id="body" class="flex min-h-0 flex-1 max-lg:flex-col">
 
-    <nav id="side" class="panel flex w-[188px] shrink-0 flex-col gap-1 overflow-y-auto p-2 max-lg:w-auto max-lg:flex-row max-lg:flex-wrap max-lg:overflow-visible">
-      <button class="nav-btn active" data-view="overview"><i data-icon="home" class="size-4"></i><span>Overview</span></button>
-      <button class="nav-btn" data-view="map"><i data-icon="globe" class="size-4"></i><span>World Map</span></button>
-      <button class="nav-btn" data-view="monitor"><i data-icon="activity" class="size-4"></i><span>Quake Monitor</span></button>
-      <button class="nav-btn" data-view="space"><i data-icon="rocket" class="size-4"></i><span>NASA Space</span></button>
-      <button class="nav-btn" data-view="eo"><i data-icon="eye" class="size-4"></i><span>Earth Observation</span></button>
-      <button class="nav-btn" data-view="ai"><i data-icon="sparkles" class="size-4"></i><span class="agent-name">Jenus AI</span></button>
-      <button class="nav-btn" data-view="reports"><i data-icon="file" class="size-4"></i><span>Reports</span></button>
-      <button class="nav-btn" data-view="settings"><i data-icon="sliders" class="size-4"></i><span>Settings</span></button>
-      <div class="mt-auto pt-2 text-center text-xs text-glow max-lg:hidden [@media(max-height:820px)]:hidden">
-        <div class="orb big mx-auto mb-1.5"></div>
-        <p>Global Intelligence<br>at Your Fingertips</p>
+    <nav id="side" class="flex w-[176px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-line bg-surface p-2 max-lg:w-auto max-lg:flex-row max-lg:overflow-x-auto max-lg:overflow-y-visible max-lg:border-b max-lg:border-r-0 max-lg:p-0">
+      <button class="nav-btn active" data-view="overview"><span class="idx">01</span><span>Overview</span></button>
+      <button class="nav-btn" data-view="map"><span class="idx">02</span><span>World map</span></button>
+      <button class="nav-btn" data-view="monitor"><span class="idx">03</span><span>Quake monitor</span></button>
+      <button class="nav-btn" data-view="space"><span class="idx">04</span><span>NASA space</span></button>
+      <button class="nav-btn" data-view="eo"><span class="idx">05</span><span>Earth observation</span></button>
+      <button class="nav-btn" data-view="ai"><span class="idx">06</span><span class="agent-name">Jenus AI</span></button>
+      <button class="nav-btn" data-view="reports"><span class="idx">07</span><span>Reports</span></button>
+      <button class="nav-btn" data-view="settings"><span class="idx">08</span><span>Settings</span></button>
+      <div class="mt-auto border-t border-line px-2.5 pb-1 pt-3 font-mono text-[10px] leading-relaxed text-dim max-lg:hidden [@media(max-height:700px)]:hidden">
+        globeover 0.2.0<br>public data feeds
       </div>
     </nav>
 
-    <main id="center" class="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 overflow-y-auto overflow-x-hidden max-lg:overflow-visible">
+    <main id="center" class="flex min-h-0 min-w-0 flex-1 flex-col gap-px overflow-y-auto overflow-x-hidden bg-line max-lg:overflow-visible">
 
       <!-- GLOBE -->
       <section data-panel="globe" class="panel relative flex min-h-[240px] flex-1 flex-col overflow-hidden max-lg:h-[460px] max-lg:flex-none">
         <div class="panel-title">
-          <i data-icon="globe" class="size-4 text-glow"></i> Global Earth View
-          <span class="ml-auto hidden items-center gap-3 text-[11px] font-normal text-mute sm:flex">
-            <span class="flex items-center gap-1"><i class="dot !bg-danger"></i>Major</span>
-            <span class="flex items-center gap-1"><i class="dot !bg-warn"></i>Strong</span>
-            <span class="flex items-center gap-1"><i class="dot !bg-caution"></i>Moderate</span>
-            <span class="flex items-center gap-1"><i class="dot !bg-info"></i>Minor</span>
-            <span class="flex items-center gap-1"><i class="dot !bg-ok"></i>Natural event</span>
+          Global view
+          <span class="ml-auto hidden items-center gap-3 font-mono text-[10px] normal-case tracking-normal text-mute sm:flex">
+            <span class="flex items-center gap-1.5"><i class="dot !bg-danger"></i>M6+</span>
+            <span class="flex items-center gap-1.5"><i class="dot !bg-warn"></i>M5+</span>
+            <span class="flex items-center gap-1.5"><i class="dot !bg-caution"></i>M4+</span>
+            <span class="flex items-center gap-1.5"><i class="dot !bg-info"></i>&lt;M4</span>
+            <span class="flex items-center gap-1.5"><i class="dot !bg-ok"></i>NASA event</span>
           </span>
         </div>
         <div class="relative min-h-0 flex-1">
-          <div class="bg-space absolute inset-0"><div id="map" class="size-full"></div></div>
+          <div class="bg-grid absolute inset-0"><div id="map" class="size-full"></div></div>
 
-          <div class="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
-            <div class="rounded-lg border border-line bg-[#050f23]/85 px-3 py-1.5 backdrop-blur"><small class="block text-[10px] text-mute">Events</small><b id="o-total" class="text-lg leading-tight">–</b></div>
-            <div class="rounded-lg border border-line bg-[#050f23]/85 px-3 py-1.5 backdrop-blur"><small class="block text-[10px] text-mute">Max magnitude</small><b id="o-max" class="text-lg leading-tight">–</b></div>
-            <div class="rounded-lg border border-line bg-[#050f23]/85 px-3 py-1.5 backdrop-blur"><small class="block text-[10px] text-mute">Updated</small><b id="o-time" class="text-lg leading-tight">–</b></div>
+          <div class="pointer-events-none absolute left-3 top-3 flex divide-x divide-line-strong border border-line-strong bg-surface">
+            <div class="px-3 py-1.5"><small class="cell-label block">Events</small><b id="o-total" class="font-mono text-[15px] font-medium leading-tight">–</b></div>
+            <div class="px-3 py-1.5"><small class="cell-label block">Max mag</small><b id="o-max" class="font-mono text-[15px] font-medium leading-tight">–</b></div>
+            <div class="px-3 py-1.5"><small class="cell-label block">Updated</small><b id="o-time" class="font-mono text-[15px] font-medium leading-tight">–</b></div>
           </div>
 
-          <div class="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-2">
-            <button id="zin" class="btn-icon" title="Zoom in"><i data-icon="plus" class="size-4"></i></button>
-            <button id="zout" class="btn-icon" title="Zoom out"><i data-icon="minus" class="size-4"></i></button>
-            <button id="locate" class="btn-icon" title="My location"><i data-icon="locate" class="size-4"></i></button>
-            <button id="spin" class="btn-icon on" title="Auto-rotate"><i data-icon="rotate" class="size-4"></i></button>
+          <div class="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-1.5">
+            <button id="zin" class="btn-icon" title="Zoom in" aria-label="Zoom in"><i data-icon="plus" class="size-4"></i></button>
+            <button id="zout" class="btn-icon" title="Zoom out" aria-label="Zoom out"><i data-icon="minus" class="size-4"></i></button>
+            <button id="locate" class="btn-icon" title="My location" aria-label="My location"><i data-icon="locate" class="size-4"></i></button>
+            <button id="spin" class="btn-icon on" title="Auto-rotate" aria-label="Auto-rotate"><i data-icon="rotate" class="size-4"></i></button>
           </div>
 
-          <!-- country card (filled by JS) -->
-          <div id="country-card" class="panel absolute bottom-3 left-3 hidden flex w-[min(320px,calc(100%-90px))] animate-fade-up flex-col gap-2.5 bg-[#050f23]/90 p-3"></div>
+          <!-- country dossier (filled by JS) -->
+          <div id="country-card" class="absolute bottom-3 left-3 hidden flex max-h-[calc(100%-1.5rem)] w-[min(320px,calc(100%-72px))] animate-fade-up flex-col gap-2.5 overflow-auto border border-line-strong bg-surface p-3"></div>
         </div>
       </section>
 
       <!-- BOTTOM ROW -->
-      <div id="bottom" class="flex h-[clamp(190px,29vh,300px)] shrink-0 gap-2.5 max-lg:h-auto max-lg:flex-col">
+      <div id="bottom" class="flex h-[clamp(190px,29vh,300px)] shrink-0 gap-px bg-line max-lg:h-auto max-lg:flex-col">
         <section data-panel="trend" class="panel flex min-h-0 min-w-0 flex-[1_1_0] flex-col max-lg:h-64 max-lg:flex-none">
-          <div class="panel-title"><i data-icon="activity" class="size-4 text-glow"></i> Magnitude Trend</div>
+          <div class="panel-title">Max magnitude per hour</div>
           <div class="relative min-h-0 flex-1 p-2"><canvas id="chart"></canvas></div>
         </section>
 
         <section data-panel="events" class="panel flex min-h-0 min-w-0 flex-[1.5_1_0] flex-col max-lg:h-72 max-lg:flex-none">
-          <div class="panel-title">Recent Earthquakes
-            <select id="feed" class="field ml-auto">
+          <div class="panel-title">Recent earthquakes
+            <select id="feed" class="field ml-auto" aria-label="Feed">
               <option value="day">24h</option><option value="hour">1h</option><option value="week">7d</option>
               <option value="m25_day">M2.5+</option><option value="m45_week">M4.5+ 7d</option><option value="significant_week">Significant</option>
             </select>
           </div>
-          <div class="grid shrink-0 grid-cols-[40px_1fr_48px_44px] gap-2 px-3 py-1 text-[11px] text-mute"><span>Mag</span><span>Location</span><span>Depth</span><span>UTC</span></div>
+          <div class="thead"><span>Mag</span><span>Location</span><span>Depth</span><span>UTC</span></div>
           <div id="quakes" class="min-h-0 flex-1 overflow-auto"></div>
         </section>
 
         <section data-panel="apod" class="panel flex min-h-0 min-w-0 flex-[1.1_1_0] flex-col overflow-hidden max-lg:h-72 max-lg:flex-none">
-          <div class="panel-title"><i data-icon="image" class="size-4 text-violet"></i> Image of the Day <span class="ml-auto text-[10px] font-normal text-mute">NASA APOD</span></div>
+          <div class="panel-title">Image of the day <span class="ml-auto text-dim">NASA APOD</span></div>
           <div id="apod" class="relative min-h-0 flex-1"><div class="p-3 text-mute">Loading…</div></div>
         </section>
 
         <section data-panel="neo" class="panel flex min-h-0 min-w-0 flex-[1_1_0] flex-col max-lg:h-64 max-lg:flex-none">
-          <div class="panel-title"><i data-icon="orbit" class="size-4 text-info"></i> Near-Earth Objects</div>
+          <div class="panel-title">Near-Earth objects</div>
           <div id="neo" class="min-h-0 flex-1 overflow-auto p-3 text-mute">Loading…</div>
         </section>
       </div>
 
       <!-- EARTH OBSERVATION (own view) -->
       <section data-panel="eo" class="panel hidden flex min-h-0 flex-1 flex-col">
-        <div class="panel-title"><i data-icon="eye" class="size-4 text-ok"></i> Earth Observation <span class="ml-auto text-[10px] font-normal text-mute">NASA GIBS · MODIS Terra</span></div>
-        <div id="eo" class="min-h-0 flex-1 overflow-auto p-3"></div>
+        <div class="panel-title">Earth observation <span class="ml-auto text-dim">NASA GIBS · MODIS Terra</span></div>
+        <div id="eo" class="min-h-0 flex-1 overflow-auto p-4"></div>
       </section>
 
       <!-- REPORTS -->
       <section data-panel="reports" class="panel hidden flex flex-1 flex-col">
-        <div class="panel-title"><i data-icon="file" class="size-4 text-glow"></i> Reports</div>
-        <div class="space-y-3 p-4">
-          <p class="text-mute">Export the currently loaded data (respects feed, minimum magnitude and search).</p>
-          <div class="flex gap-2"><button class="btn" data-act="csv">Export CSV</button><button class="btn" data-act="pdf">Export PDF (print)</button></div>
-          <p class="text-[11px] text-mute">HACKATHON: add Jenus “Daily Briefing” here (see HACKATHON.md).</p>
+        <div class="panel-title">Reports</div>
+        <div class="max-w-2xl p-4">
+          <p class="mb-2 text-mute">Exports use whatever is loaded right now: the selected feed, the minimum magnitude and the search text.</p>
+          <div class="setrow">
+            <div><label>Earthquakes, CSV</label><small>magnitude, place, depth, time (UTC), coordinates, USGS link</small></div>
+            <button class="btn" data-act="csv">Download</button>
+          </div>
+          <div class="setrow">
+            <div><label>This page, PDF</label><small>Opens the print dialog. Choose “Save as PDF”. Panels and controls are hidden in print.</small></div>
+            <button class="btn" data-act="pdf">Print</button>
+          </div>
         </div>
       </section>
 
       <!-- SETTINGS -->
       <section data-panel="settings" class="panel hidden flex flex-1 flex-col overflow-auto">
-        <div class="panel-title"><i data-icon="sliders" class="size-4 text-glow"></i> Settings</div>
-        <div class="space-y-4 p-4">
-          <label class="flex items-center gap-3">Min magnitude <input id="minmag" type="range" min="0" max="7" step="0.5" value="0" class="accent-[#19d3ff]"> <b id="minmag-v">0</b></label>
-          <label class="flex items-center gap-3">Globe rotation <input id="rotspeed" type="range" min="0" max="8" step="0.5" value="2" class="accent-[#19d3ff]"> <b id="rotspeed-v">2</b><span class="text-mute">°/s</span></label>
-          <label class="flex items-center gap-3">Refresh every
+        <div class="panel-title">Settings</div>
+        <div class="max-w-2xl p-4">
+          <div class="setrow">
+            <div><label for="minmag">Minimum magnitude</label><small>Applies to the globe, the earthquake list and exports.</small></div>
+            <div class="flex items-center gap-3"><input id="minmag" type="range" min="0" max="7" step="0.5" value="0"><b id="minmag-v" class="w-8 text-right font-mono">0</b></div>
+          </div>
+          <div class="setrow">
+            <div><label for="rotspeed">Globe rotation</label><small>Set to 0 to stop. Pauses on its own while you drag or a card is open.</small></div>
+            <div class="flex items-center gap-3"><input id="rotspeed" type="range" min="0" max="8" step="0.5" value="2"><b id="rotspeed-v" class="w-8 text-right font-mono">2</b><span class="font-mono text-[11px] text-mute">°/s</span></div>
+          </div>
+          <div class="setrow">
+            <div><label for="refresh">Refresh interval</label><small>How often the earthquake feed is polled.</small></div>
             <select id="refresh" class="field"><option value="60000">1 min</option><option value="120000" selected>2 min</option><option value="300000">5 min</option></select>
-          </label>
-          <div><h4 class="mb-1.5 font-semibold">API connections</h4><div id="conn" class="grid gap-1 text-xs"></div></div>
-          <p class="text-[11px] text-mute">Attribution: USGS, NASA (APOD, NeoWs, EONET, GIBS), Open-Meteo, REST Countries, OpenStreetMap Nominatim, MapLibre, CARTO/OpenStreetMap contributors, Google Gemini.</p>
+          </div>
+          <div class="py-4">
+            <h4 class="cell-label mb-2">API connections</h4>
+            <div id="conn" class="grid gap-1.5 font-mono text-[12px]"></div>
+          </div>
+          <p class="text-[11.5px] leading-relaxed text-mute">Data: USGS, NASA (APOD, NeoWs, EONET, GIBS), Open-Meteo, REST Countries, OpenStreetMap Nominatim. Map: MapLibre, CARTO / OpenStreetMap contributors. Agent: Google Gemini.</p>
         </div>
       </section>
     </main>
 
     <!-- JENUS -->
-    <aside id="jenus" data-panel="jenus" class="panel flex min-h-0 w-[330px] shrink-0 flex-col max-lg:h-[560px] max-lg:w-auto">
-      <div class="panel-title"><span class="dot ok"></span><span class="agent-name uppercase tracking-wider">Jenus</span> <span class="tracking-wider">AI AGENT</span>
-        <span id="jenus-badge" class="ml-auto rounded-full border border-ok/50 px-2 py-0.5 text-[10px] font-normal text-ok">LIVE DATA</span></div>
-      <div class="flex shrink-0 items-center gap-3 border-b border-line/40 px-3 py-2.5">
-        <div class="orb !size-10"></div>
-        <div class="min-w-0"><h3 class="agent-name font-display text-xl font-bold leading-none text-glow"></h3><small id="agent-sub" class="text-mute"></small></div>
-      </div>
-      <div id="chat" class="flex min-h-[180px] flex-1 flex-col gap-2.5 overflow-y-auto px-3 py-3"></div>
-      <div id="prompts" class="flex shrink-0 gap-1.5 overflow-x-auto px-3 pb-2 pt-1"></div>
-      <form id="ask" class="flex shrink-0 gap-2 px-3 pb-3">
-        <input id="q" autocomplete="off" class="min-w-0 flex-1 rounded-full border border-line bg-[#06142c] px-3.5 py-2 outline-none placeholder:text-mute/70 focus:border-glow">
-        <button id="ask-btn" class="grid size-9 shrink-0 place-items-center rounded-full bg-glow text-ink transition hover:brightness-110 disabled:opacity-50" aria-label="Send"><i data-icon="send" class="size-4"></i></button>
+    <aside id="jenus" data-panel="jenus" class="panel flex min-h-0 w-[360px] shrink-0 flex-col border-l border-line !bg-ink max-lg:h-[560px] max-lg:w-auto max-lg:border-l-0 max-lg:border-t">
+      <div class="panel-title bg-surface"><span class="dot ok"></span><span class="agent-name text-fg">Jenus</span>
+        <span id="jenus-badge" class="ml-auto border border-ok/50 px-1.5 py-px font-mono text-[10px] font-normal text-ok">live data</span></div>
+      <p id="agent-sub" class="shrink-0 border-b border-line px-4 py-2 text-[12px] text-mute"></p>
+      <div id="chat" class="flex min-h-[180px] flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"></div>
+      <div id="prompts" class="flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-2.5 pt-1"></div>
+      <form id="ask" class="flex shrink-0 items-center gap-2 border-t border-line bg-surface px-3 py-2.5 transition-colors duration-100 focus-within:border-accent">
+        <span class="font-mono text-[13px] text-accent" aria-hidden="true">›</span>
+        <input id="q" autocomplete="off" aria-label="Ask a question" class="min-w-0 flex-1 bg-transparent py-1 font-mono text-[12.5px] outline-none placeholder:text-dim">
+        <button id="ask-btn" class="grid size-8 shrink-0 place-items-center rounded-[3px] bg-accent text-accent-ink transition-colors duration-100 hover:bg-[#9EDF90] active:translate-y-px disabled:opacity-40" aria-label="Send"><i data-icon="send" class="size-4"></i></button>
       </form>
     </aside>
   </div>
 
-  <!-- ============ FOOTER ============ -->
-  <footer class="panel flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2 text-xs">
-    <b>Data Sources:</b>
-    <span class="flex items-center gap-1.5"><i class="dot" id="h-usgs"></i> USGS <small class="text-mute" id="t-usgs">–</small></span>
-    <span class="flex items-center gap-1.5"><i class="dot" id="h-nasa"></i> NASA <small class="text-mute" id="t-nasa">–</small></span>
-    <span class="flex items-center gap-1.5"><i class="dot" id="h-eonet"></i> EONET <small class="text-mute" id="t-eonet">–</small></span>
-    <span class="flex items-center gap-1.5"><i class="dot ok"></i> MapLibre</span>
+  <!-- ============ STATUS BAR ============ -->
+  <footer class="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line bg-surface px-4 py-1.5 font-mono text-[11px] text-mute">
+    <span class="flex items-center gap-1.5"><i class="dot" id="h-usgs"></i>usgs <small class="text-dim" id="t-usgs">–</small></span>
+    <span class="flex items-center gap-1.5"><i class="dot" id="h-nasa"></i>nasa <small class="text-dim" id="t-nasa">–</small></span>
+    <span class="flex items-center gap-1.5"><i class="dot" id="h-eonet"></i>eonet <small class="text-dim" id="t-eonet">–</small></span>
+    <span class="flex items-center gap-1.5"><i class="dot ok"></i>maplibre</span>
     <span class="grow"></span>
-    <button class="btn" data-act="pdf">Export PDF</button><button class="btn" data-act="csv">Export CSV</button><button class="btn" data-view="settings"><i data-icon="sliders" class="size-3.5"></i> Settings</button>
+    <button class="btn !px-2 !py-0.5 !text-[10px]" data-act="pdf">PDF</button>
+    <button class="btn !px-2 !py-0.5 !text-[10px]" data-act="csv">CSV</button>
+    <button class="btn !px-2 !py-0.5 !text-[10px]" data-view="settings"><i data-icon="sliders" class="size-3"></i> Settings</button>
   </footer>
 </div>
 
 <!-- lightbox for the Image of the Day -->
-<div id="lightbox" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
-  <div class="panel relative max-h-full w-full max-w-4xl overflow-auto bg-[#050f23]/95 p-4">
+<div id="lightbox" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/85 p-4" role="dialog" aria-modal="true">
+  <div class="relative max-h-full w-full max-w-4xl overflow-auto border border-line-strong bg-surface p-4">
     <button id="lb-close" class="btn-icon absolute right-3 top-3 !size-8" aria-label="Close"><i data-icon="x" class="size-4"></i></button>
-    <img id="lb-img" alt="" class="mx-auto max-h-[62vh] rounded-lg object-contain">
-    <h3 id="lb-title" class="mt-3 text-lg font-semibold text-white"></h3>
-    <small id="lb-meta" class="text-mute"></small>
-    <p id="lb-text" class="mt-2 text-[13px] leading-relaxed text-fg/90"></p>
+    <img id="lb-img" alt="" class="mx-auto max-h-[62vh] object-contain">
+    <h3 id="lb-title" class="mt-3 font-serif text-xl font-semibold tracking-tight text-fg"></h3>
+    <small id="lb-meta" class="font-mono text-[11px] text-mute"></small>
+    <p id="lb-text" class="mt-2 max-w-[75ch] text-[13px] leading-relaxed text-fg/90"></p>
   </div>
 </div>
 
-<div id="toast" class="fixed bottom-5 left-1/2 z-[110] hidden -translate-x-1/2 rounded-lg border border-glow bg-[#050f23]/95 px-4 py-2 text-[13px] shadow-glow"></div>
+<div id="toast" class="fixed bottom-5 left-1/2 z-[110] hidden -translate-x-1/2 border border-accent bg-surface px-3.5 py-2 font-mono text-[12px]"></div>
 
 <script type="module" src="/src/main.ts"></script>
 </body>

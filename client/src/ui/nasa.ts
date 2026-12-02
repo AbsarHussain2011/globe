@@ -12,11 +12,11 @@ export function renderNeo(): void {
   if (!state.neo.length) { $('#neo').textContent = 'No data.'; return; }
   const haz = state.neo.filter((o) => o.hazardous).length;
   const closest = state.neo.reduce((a, b) => (a.miss_ld < b.miss_ld ? a : b));
-  const stat = (label: string, v: string) => `<div class="rounded-lg border border-line/60 bg-[#06142c] px-2 py-1.5"><small class="block text-[10px] text-mute">${label}</small><b class="text-base text-fg">${v}</b></div>`;
+  const stat = (label: string, v: string) => `<div class="px-2.5 py-1.5"><small class="cell-label block">${label}</small><b class="font-mono text-[14px] font-medium text-fg">${v}</b></div>`;
   $('#neo').innerHTML =
-    `<div class="mb-2 grid grid-cols-3 gap-1.5">${stat('Tracked', String(state.neo.length))}${stat('Hazardous', String(haz))}${stat('Closest', closest.miss_ld.toFixed(1) + ' LD')}</div>` +
-    `<div class="space-y-1">${list.slice(0, 14).map((o: NeoObject) => `<div class="flex items-center gap-1.5 text-xs text-fg">${o.hazardous ? '<span class="text-warn">⚠</span>' : '<span class="text-mute">•</span>'}<span class="truncate">${esc(o.name)}</span><small class="ml-auto shrink-0 text-mute">${o.diameter_m}m · ${o.miss_ld.toFixed(1)} LD · ${o.speed_kms} km/s</small></div>`).join('') || '<span class="text-mute">No objects match.</span>'}</div>` +
-    '<p class="mt-2 text-[10px] text-mute">1 LD = Earth–Moon distance. Source: NASA NeoWs</p>';
+    `<div class="mb-2.5 grid grid-cols-3 divide-x divide-line border border-line">${stat('Tracked', String(state.neo.length))}${stat('Hazardous', String(haz))}${stat('Closest', closest.miss_ld.toFixed(1) + ' LD')}</div>` +
+    `<div>${list.slice(0, 14).map((o: NeoObject) => `<div class="flex items-center gap-2 border-b border-line/60 py-1 text-xs text-fg">${o.hazardous ? '<span class="w-2 text-center font-mono font-bold text-warn">!</span>' : '<span class="w-2 text-center text-dim">·</span>'}<span class="truncate">${esc(o.name)}</span><small class="ml-auto shrink-0 font-mono text-[10.5px] text-mute">${o.diameter_m}m · ${o.miss_ld.toFixed(1)} LD · ${o.speed_kms} km/s</small></div>`).join('') || '<span class="text-mute">No objects match.</span>'}</div>` +
+    '<p class="mt-2 font-mono text-[10px] text-dim">1 LD = Earth–Moon distance · NASA NeoWs</p>';
 }
 
 // ---------- APOD (Image of the Day) ----------
@@ -27,18 +27,20 @@ function openLightbox(a: Apod): void {
   img.classList.toggle('hidden', !img.src);
   $('#lb-title').textContent = a.title;
   $('#lb-meta').textContent = `${a.date}${a.copyright ? ' · © ' + a.copyright.trim() : ''} · NASA APOD`;
-  $('#lb-text').innerHTML = esc(a.explanation) + (isImg ? '' : `<br><a class="text-glow" href="${esc(a.url)}" target="_blank" rel="noopener">Open video ↗</a>`);
+  $('#lb-text').innerHTML = esc(a.explanation) + (isImg ? '' : `<br><a class="text-accent underline" href="${esc(a.url)}" target="_blank" rel="noopener">Open video ↗</a>`);
   setVisible($('#lightbox'), true);
 }
 
 function renderApod(a: Apod): void {
   const src = a.media_type === 'image' ? a.url : a.thumbnail_url;
   $('#apod').innerHTML = `
-    <button class="group relative block size-full overflow-hidden text-left" data-act="apod-open" aria-label="Open image of the day">
-      ${src ? `<img src="${esc(src)}" alt="${esc(a.title)}" class="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">` : '<div class="absolute inset-0 bg-[#06142c]"></div>'}
-      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#02050f] via-[#02050f]/80 to-transparent p-3 pt-10">
-        <b class="line-clamp-2 text-sm text-white">${esc(a.title)}</b>
-        <small class="text-mute">${esc(a.date)}${a.media_type === 'video' ? ' · video' : ''} · click to expand</small>
+    <button class="flex size-full flex-col text-left" data-act="apod-open" aria-label="Open image of the day">
+      <div class="relative min-h-0 flex-1 bg-ink">
+        ${src ? `<img src="${esc(src)}" alt="${esc(a.title)}" class="absolute inset-0 size-full object-cover" loading="lazy">` : ''}
+      </div>
+      <div class="shrink-0 border-t border-line bg-surface px-3 py-2">
+        <b class="line-clamp-1 font-serif text-[15px] font-medium text-fg">${esc(a.title)}</b>
+        <small class="font-mono text-[10px] text-mute">${esc(a.date)}${a.media_type === 'video' ? ' · video' : ''} · open</small>
       </div>
     </button>`;
 }
@@ -86,7 +88,7 @@ export async function loadEonet(): Promise<void> {
 export function renderEarthObservation(): void {
   const d = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   const url = `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=MODIS_Terra_CorrectedReflectance_TrueColor&STYLES=&SRS=EPSG:4326&BBOX=-180,-90,180,90&WIDTH=1600&HEIGHT=800&FORMAT=image/jpeg&TIME=${d}`;
-  $('#eo').innerHTML = `<img src="${url}" alt="NASA GIBS MODIS true colour ${d}" class="mx-auto max-h-full w-full rounded-lg object-contain" loading="lazy" id="eo-img"><p class="mt-2 text-[11px] text-mute">Global true-colour view · ${d} · NASA GIBS / MODIS Terra</p>`;
+  $('#eo').innerHTML = `<img src="${url}" alt="NASA GIBS MODIS true colour ${d}" class="mx-auto max-h-full w-full border border-line object-contain" loading="lazy" id="eo-img"><p class="mt-2 font-mono text-[11px] text-mute">True-colour global composite · ${d} · NASA GIBS / MODIS Terra</p>`;
   ($('#eo-img') as HTMLImageElement).onerror = () => { $('#eo').innerHTML = '<span class="text-mute">Imagery unavailable right now.</span>'; };
 }
 
